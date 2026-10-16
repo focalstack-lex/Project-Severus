@@ -42,6 +42,7 @@ Outside the workspace:
 ~\.gemini\config\skills\<name>\SKILL.md  skills mirrored for Antigravity
 Startup\Severus.lnk                      boots native Severus companion at login, silent
 Desktop\Severus.lnk                      manual launch of the native Severus app
+%APPDATA%\npm\rea                        REA reverse-engineering CLI + MCP server (npm rea-agents)
 ```
 
 ## The Tauri v2 desktop app (`desktop/`)

@@ -48,6 +48,17 @@ documentation where the code is non-obvious, and inefficient algorithms on hot p
 - Report first: deliver a severity-ranked, evidence-backed compliance report citing exact `file:line` locations. Apply fixes only upon explicit user invocation of `/copyright fix <P0|P1|P2|P3|all>`.
 - Persist reports to `reports/copyright/` in the target project and journal every audit run per universal journaling rules.
 
+## Universal Reverse Engineering Directive (REA)
+- Applies in every IDE, editor, and workspace on this machine. When a task is to understand, replicate, or learn from a feature of an app, binary, package, website, or firmware whose source we do not have, investigate it with REA (Reverse Engineer Anything, npm `rea-agents`, source `github.com/morluto/rea`) instead of guessing or rebuilding from scratch.
+- Load the `reverse-engineer-anything` skill (`C:\Users\User\.agents\skills\reverse-engineer-anything\SKILL.md`, also installed under `~/.claude/skills`, `~/.gemini/config/skills` and `~/.zcode/skills`) and pick the first tool from its "Route the target first" list. Use the `rea` MCP server where the client exposes it (registered for Claude Code, Antigravity, ZCode, Gemini CLI and Codex); otherwise use the `rea` CLI (`rea --help`, `rea analyze-javascript-application <absolute path> --json`).
+- Skip REA when the full source repository is already available; ordinary code reading applies there.
+- Evidence first: every claim about how the target works cites the REA Evidence record it came from (evidence id and location) and states the limitations and unknowns REA returned, per the Zero Hallucination Directive.
+- Clean rebuild: implement the behavior from that understanding in our own code, structure and style. Decompiled or recovered third-party code is reference material and does not get copied into project source.
+- Legal boundary: only targets Lex owns or is authorized to examine, for learning, interoperability, or designing our own product. No license bypass, cracking, DRM circumvention, or unlicensed commercial tools (IDA, Hopper, JEB). The /copyright lenses apply to anything shipped from the findings.
+- Engines: JavaScript/Electron, .NET, Go, Rust, PE resources, SQLite and HAR inspection run without extra software. Native pseudocode needs Ghidra (`GHIDRA_INSTALL_DIR` pointing at Ghidra 12.1.x), IDA, or Hopper; none is configured yet, and installing one waits for Lex's approval.
+- Upkeep: `rea update`, then rerun `rea setup --client claude_code --client antigravity --client zcode --client gemini_cli --client codex --yes`; check health with `rea doctor --skill --json`. Register VS Code from a terminal that Claude Desktop did not start (its MSIX sandbox redirects AppData writes).
+- Persist investigation reports to `reports/rea/` in the target project and journal every investigation per universal journaling rules.
+
 ## Environment Map
 - `Glorious_Evolution_Guide.md` — the constitution this environment was built from
 - `second-brain/` — the knowledge graph. Notes in `notes/` carry inline `#tags` and

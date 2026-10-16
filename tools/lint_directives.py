@@ -21,6 +21,11 @@ ROOTS = [
     Path("C:/Users/User/.agents/skills"),
 ]
 
+# Third-party skills installed and verified by their own tooling. Editing them would break that
+# tool's ownership check (rea doctor reports a changed copy as misaligned), and their prose is not
+# a Severus directive, so they are excluded from the clause scan.
+VENDOR_SKILLS = {"reverse-engineer-anything"}
+
 RULE_CLAUSE_REGEX = re.compile(r"\b(MUST|NEVER|ALWAYS)\b", re.IGNORECASE)
 WIKI_LINK_REGEX = re.compile(r"\[\[([^\]]+)\]\]")
 
@@ -33,6 +38,8 @@ def collect_rule_files():
             files.append(root)
         elif root.is_dir():
             for p in root.rglob("*.md"):
+                if VENDOR_SKILLS.intersection(p.relative_to(root).parts):
+                    continue
                 files.append(p)
     return sorted(list(set(files)))
 
