@@ -7,14 +7,21 @@
 --------------------------------------------------------------------------- */
 
 :root {
-  /* Surfaces — one family, near-black obsidian */
+  /* Surfaces: one family, obsidian; objects sit lighter than the canvas (iOS dark elevation) */
   --bg-canvas: #050505;
-  --bg-inset: #070708;
-  --bg-surface: #0a0a0b;
-  --bg-raised: #101012;
-  --bg-overlay: #161618;
+  --bg-inset: #08080a;
+  --bg-surface: #0e0e10;
+  --bg-raised: #141416;
+  --bg-overlay: #1a1a1e;
   --bg-hover: rgba(255, 255, 255, 0.05);
   --bg-active: rgba(255, 255, 255, 0.09);
+
+  /* Materials: translucent fills for layers that float over other content.
+     Blur is reserved for true overlays; opaque panes never blur (no fake glass). */
+  --material-chrome: rgba(18, 18, 20, 0.72);
+  --material-modal: rgba(20, 20, 22, 0.8);
+  --blur-chrome: blur(20px) saturate(150%);
+  --blur-modal: blur(28px) saturate(170%);
 
   /* Borders */
   --border-faint: rgba(255, 255, 255, 0.06);
@@ -71,16 +78,17 @@
   --s-6: 32px;
 
   /* Radii */
-  --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 10px;
-  --r-xl: 14px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
   --r-pill: 999px;
 
-  /* Elevation — offset shadows only, no colored halos */
-  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.6), 0 6px 16px rgba(0, 0, 0, 0.35);
-  --shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 36px rgba(0, 0, 0, 0.5);
-  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.72);
+  /* Elevation: soft diffuse shadows with a 1px inner top-edge highlight,
+     the way iOS dark surfaces catch light. No colored halos. */
+  --shadow-rest: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.38);
+  --shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 28px 70px rgba(0, 0, 0, 0.6);
 
   /* Z ladder */
   --z-nav: 20;
@@ -89,7 +97,12 @@
   --z-modal: 50;
   --z-toast: 60;
 
+  /* Motion: one authored feel, exponential ease-out, spring on press */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 120ms;
+  --t-med: 180ms;
+  --t-slow: 240ms;
 }
 
 /* ---------------------------------------------------------------------------
@@ -202,16 +215,16 @@ button {
   background: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
-  border-radius: var(--r-md);
-  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  padding: 5px 12px;
   font-family: var(--font-main);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
   cursor: pointer;
-  transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out),
-    color 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
   user-select: none;
 }
 
@@ -219,6 +232,16 @@ button:hover {
   background: var(--bg-hover);
   border-color: var(--border);
   color: var(--text-primary);
+}
+
+/* iOS press feedback: the control answers the hand, springs back on release */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 2px;
 }
 
 button:disabled {
@@ -230,13 +253,13 @@ button:disabled {
 button.accent {
   background: var(--accent);
   color: #050505;
-  border-color: var(--accent);
+  border-color: transparent;
   font-weight: 600;
 }
 
 button.accent:hover {
   background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(255, 255, 255, 0.85);
+  border-color: transparent;
   color: #050505;
 }
 
@@ -258,7 +281,7 @@ button.close-btn:hover {
   color: var(--text-muted);
   font-size: 11px;
   padding: 6px 14px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
 }
 .btn-secondary:hover {
   color: var(--text-primary);
@@ -267,17 +290,22 @@ button.close-btn:hover {
 
 .btn-primary {
   background: var(--accent);
-  border: 1px solid var(--accent);
+  border: 1px solid transparent;
   color: #050505;
   font-size: 11px;
   font-weight: 600;
   padding: 6px 14px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
 }
 .btn-primary:hover {
   background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(255, 255, 255, 0.85);
+  border-color: transparent;
   color: #050505;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
 }
 
 input, textarea {
@@ -421,16 +449,16 @@ input:focus-visible, textarea:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 3px 8px 3px 6px;
-  background: rgba(16, 16, 18, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--material-chrome);
+  backdrop-filter: var(--blur-chrome);
+  -webkit-backdrop-filter: var(--blur-chrome);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r-pill);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  box-shadow: var(--shadow-rest);
   box-sizing: border-box;
   -webkit-app-region: drag;
   user-select: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color var(--t-med) ease, box-shadow var(--t-med) ease;
 }
 
 .framer-top-island:hover {
@@ -1107,16 +1135,20 @@ input:focus-visible, textarea:focus-visible {
   padding: 7px 12px;
   background: var(--accent);
   color: #050505;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
 }
 
 .btn-primary-action:hover {
   background: rgba(255, 255, 255, 0.85);
+}
+
+.btn-primary-action:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .sidebar-menu {
@@ -1325,12 +1357,12 @@ input:focus-visible, textarea:focus-visible {
   min-width: 0;
   background: var(--bg-inset);
   border: 1px solid var(--border-faint);
-  border-radius: var(--r-sm);
-  padding: 5px var(--s-2);
+  border-radius: var(--r-pill);
+  padding: 5px var(--s-3);
   font-size: 11.5px;
   color: var(--text-primary);
   outline: none;
-  transition: border-color 140ms var(--ease-out);
+  transition: border-color var(--t-fast) var(--ease-out);
 }
 
 .notes-drawer-search:focus {
@@ -1357,7 +1389,7 @@ input:focus-visible, textarea:focus-visible {
   border-radius: var(--r-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out);
 }
 
 .notes-drawer-item:hover {
@@ -1478,7 +1510,9 @@ div.graph-container.mode-3d {
 .graph-mode-toggle {
   display: flex;
   align-items: center;
-  background: var(--bg-raised);
+  background: var(--material-chrome);
+  backdrop-filter: var(--blur-chrome);
+  -webkit-backdrop-filter: var(--blur-chrome);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r-pill);
   padding: 3px;
@@ -1493,7 +1527,8 @@ div.graph-container.mode-3d {
   color: var(--text-muted);
   border-radius: var(--r-pill);
   cursor: pointer;
-  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-spring);
 }
 
 .mode-btn:hover {
@@ -1511,7 +1546,9 @@ div.graph-container.mode-3d {
   font-size: 10.5px;
   color: var(--text-faint);
   font-family: var(--font-mono);
-  background: var(--bg-raised);
+  background: var(--material-chrome);
+  backdrop-filter: var(--blur-chrome);
+  -webkit-backdrop-filter: var(--blur-chrome);
   padding: 4px 10px;
   border-radius: var(--r-pill);
   border: 1px solid var(--border-subtle);
@@ -1537,14 +1574,17 @@ div.graph-container.mode-3d {
 }
 
 .graph-hud-btn {
-  background: var(--bg-raised);
+  background: var(--material-chrome);
+  backdrop-filter: var(--blur-chrome);
+  -webkit-backdrop-filter: var(--blur-chrome);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   color: var(--text-muted);
   font-size: 11px;
-  padding: 5px 9px;
+  padding: 5px 10px;
   cursor: pointer;
-  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-spring);
   box-shadow: var(--shadow-rest);
 }
 
@@ -1559,7 +1599,9 @@ div.graph-container.mode-3d {
 
 .graph-hud-card {
   width: 250px;
-  background: var(--bg-overlay);
+  background: var(--material-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r-lg);
   padding: var(--s-3);
@@ -1567,7 +1609,7 @@ div.graph-container.mode-3d {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  animation: rise-in 160ms var(--ease-out);
+  animation: rise-in var(--t-med) var(--ease-out);
 }
 
 .hud-header {
@@ -2170,20 +2212,25 @@ div.graph-container.mode-3d {
 .inspector-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
   overflow: hidden;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--border-faint);
+  border-radius: var(--r-pill);
+  padding: 2px;
 }
 
 .inspector-tab {
-  padding: 4px 10px;
+  padding: 3px 10px;
   font-size: 11.5px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-pill);
   background: transparent;
-  border: 1px solid transparent;
+  border: none;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-spring);
   white-space: nowrap;
 }
 
@@ -2196,6 +2243,7 @@ div.graph-container.mode-3d {
   background: var(--bg-active);
   color: var(--text-primary);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .inspector-close-btn {
